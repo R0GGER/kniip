@@ -18,7 +18,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Product>kniip</Product>
     <Description>Annotation editor alongside the Windows Snipping Tool</Description>
-    <Version>2.5.7</Version>
+    <Version>2.5.8</Version>
     <Authors>Rogier Meijer</Authors>
     <Copyright>Copyright © 2026 Rogier Meijer</Copyright>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
@@ -48,7 +48,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\Emoji\emoji.json;Assets\Emoji\twemoji-64.png" />
+    <Resource Include="Assets\Emoji\emoji.json;Assets\Emoji\twemoji-64.png;Assets\Emoji\twemoji-svg.zip" />
   </ItemGroup>
 
   <!-- Teksten: Strings.resx is Engels (ook de terugval), Strings.nl.resx Nederlands; de klasse Kniip.Resources.Strings wordt bij het bouwen gegenereerd. -->

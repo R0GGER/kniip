@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Media;
 
@@ -69,6 +71,32 @@ public sealed class CursorAnnotation : Annotation
     }
 
     public override void Move(Vector delta) => Position += delta;
+
+    private Rect _dragStartBounds;
+    private double _dragStartSize;
+
+    public override IReadOnlyList<Point> GetHandles() => CornerHandles(Bounds);
+
+    public override void BeginHandleDrag(int index)
+    {
+        _dragStartBounds = Bounds;
+        _dragStartSize = Style.Size;
+    }
+
+    /// <summary>Schalen met de tegenoverliggende hoek als vast punt, met dezelfde verhouding.</summary>
+    public override void MoveHandle(int index, Point point, bool constrain)
+    {
+        Rect start = _dragStartBounds;
+        if (start.Width <= 0 || start.Height <= 0)
+        {
+            return;
+        }
+
+        Point anchor = CornerHandles(start)[(index + 2) % 4];
+        double factor = Math.Max(Math.Abs(point.X - anchor.X) / start.Width, Math.Abs(point.Y - anchor.Y) / start.Height);
+        Style.Size = ClampSize(_dragStartSize * factor);
+        Position += anchor - CornerHandles(Bounds)[(index + 2) % 4];
+    }
 
     public override bool CanFlip => true;
 

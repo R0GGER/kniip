@@ -34,8 +34,8 @@ public partial class EditorView : UserControl
     private static readonly double[] TextOutlineWidthValues = { 1, 2, 3, 4, 6, 8 };
     private static readonly double[] EraserThicknessValues = { 4, 8, 12, 16, 20, 24, 32, 48, 64, 96 };
     private static readonly double[] FontSizeValues = { 10, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 64, 80, 96, 128, 160, 200 };
-    private static readonly double[] SizeValues = { 16, 20, 24, 28, 32, 40, 48, 56, 64, 80 };
-    private static readonly double[] EmojiSizeValues = { 24, 32, 48, 64, 96, 128 };
+    private static readonly double[] SizeValues = { 16, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96, 128, 160, 200, 256 };
+    private static readonly double[] EmojiSizeValues = { 24, 32, 48, 64, 96, 128, 160, 200, 256, 320, 400, 512 };
     private static readonly double[] CornerValues = { 0, 4, 10, 20 };
     private static readonly LineDash[] DashValues = { LineDash.Solid, LineDash.Dash, LineDash.Dot };
     private static readonly StepNumbering[] NumberingValues =
@@ -118,6 +118,7 @@ public partial class EditorView : UserControl
     private bool _toolbarsHidden;
     private readonly bool _isBlank;
     private readonly WindowInfo? _window;
+    private string? _sourcePath;
     private WorkflowContinuation? _workflow;
 
     /// <summary>Aantekeningen zijn gewijzigd sinds het laatste kopiëren, opslaan of uploaden.</summary>
@@ -125,12 +126,15 @@ public partial class EditorView : UserControl
 
     /// <param name="window">Programmanaam en titel van het geknipte venster, voor %pn en %t in het naamsjabloon.</param>
     /// <param name="windowCornerRadius">Alleen bij een vensterknipsel: straal van de vensterhoeken; dan komt er meteen een schaduw omheen als dat is ingesteld.</param>
-    public EditorView(BitmapSource image, AppSettings settings, bool isBlank = false, WindowInfo? window = null, int? windowCornerRadius = null)
+    /// <param name="sourcePath">Het afbeeldingsbestand dat bewerkt wordt: Opslaan schrijft daar weer naartoe en Opslaan als begint in die map.</param>
+    public EditorView(BitmapSource image, AppSettings settings, bool isBlank = false, WindowInfo? window = null, int? windowCornerRadius = null,
+        string? sourcePath = null)
     {
         InitializeComponent();
         _settings = settings;
         _isBlank = isBlank;
         _window = window;
+        _sourcePath = sourcePath;
         TabTitle = window?.ProcessName ?? (isBlank ? Strings.Editor_BlankCanvas : string.Format(Strings.Editor_SnipTabTitle, DateTime.Now));
         _doc = new EditorDocument(image, isBlank) { CornerRadius = windowCornerRadius ?? 0 };
         if (windowCornerRadius != null && settings.WindowShadow)
@@ -1167,6 +1171,11 @@ public partial class EditorView : UserControl
                 if (_dragChanged || _createdOnDown)
                 {
                     Commit(_pending);
+                }
+
+                if (mode == DragMode.Handle && _selected != null && StyleSet.PropsFor(_selected.Kind).HasFlag(StyleProps.Size))
+                {
+                    UpdatePropsPanel();
                 }
 
                 break;
@@ -2381,13 +2390,20 @@ public partial class EditorView : UserControl
 
             ThicknessCombo.SelectedItem = Nearest(thicknesses, style.Thickness);
             FontSizeCombo.SelectedItem = Nearest(FontSizeValues, style.FontSize);
+            // Een met de grepen gesleepte grootte staat niet in de lijst; die komt er dan tussen, zodat het echte getal te zien is.
             double[] sizes = kind == ToolKind.Emoji ? EmojiSizeValues : SizeValues;
-            if (SizeCombo.ItemsSource != sizes)
+            double size = Math.Round(style.Size);
+            if (Array.IndexOf(sizes, size) < 0)
+            {
+                sizes = sizes.Append(size).Order().ToArray();
+            }
+
+            if (SizeCombo.ItemsSource is not double[] current || !current.SequenceEqual(sizes))
             {
                 SizeCombo.ItemsSource = sizes;
             }
 
-            SizeCombo.SelectedItem = Nearest(sizes, style.Size);
+            SizeCombo.SelectedItem = size;
             EmojiPicker.Emoji = style.Emoji;
             EmojiPicker.SkinTone = style.SkinTone;
             DashCombo.SelectedItem = style.Dash;
@@ -3053,6 +3069,11 @@ public partial class EditorView : UserControl
     private bool Save(bool copy)
     {
         CommitTextEdit();
+        if (SourceTarget is { } source)
+        {
+            return WriteTo(source, copy);
+        }
+
         string? path;
         try
         {
@@ -3070,20 +3091,46 @@ public partial class EditorView : UserControl
 
     private WindowInfo TemplateWindow => WorkflowActions.SnipTemplateWindow(_window);
 
+    /// <summary>
+    /// Het bronbestand als het nog bestaat; kniip schrijft alleen PNG en JPEG, dus een bestand in een ander formaat
+    /// komt als PNG met dezelfde naam ernaast.
+    /// </summary>
+    private string? SourceTarget
+    {
+        get
+        {
+            if (_sourcePath is not { } path || !System.IO.Directory.Exists(System.IO.Path.GetDirectoryName(path)))
+            {
+                return null;
+            }
+
+            return System.IO.Path.GetExtension(path).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg"
+                ? path
+                : System.IO.Path.ChangeExtension(path, ".png");
+        }
+    }
+
     private bool SaveAs() => SaveAs(CopiesOnSave);
 
     private bool SaveAs(bool copy)
     {
         CommitTextEdit();
-        string folder = _settings.LastSaveFolder is { } last && System.IO.Directory.Exists(last)
-            ? last
-            : Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+        string? source = SourceTarget;
+        string folder = source != null
+            ? System.IO.Path.GetDirectoryName(source)!
+            : _settings.LastSaveFolder is { } last && System.IO.Directory.Exists(last)
+                ? last
+                : Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+        bool jpeg = source != null && System.IO.Path.GetExtension(source).ToLowerInvariant() is ".jpg" or ".jpeg";
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
             Title = Strings.Editor_SaveDialogTitle,
             Filter = Strings.Editor_SaveDialogFilter,
-            FileName = FileNameTemplate.SuggestedName(_settings.SnipFileNameTemplate, TemplateWindow, DefaultName),
-            DefaultExt = ".png",
+            FilterIndex = jpeg ? 2 : 1,
+            FileName = source != null
+                ? System.IO.Path.GetFileNameWithoutExtension(source)
+                : FileNameTemplate.SuggestedName(_settings.SnipFileNameTemplate, TemplateWindow, DefaultName),
+            DefaultExt = jpeg ? ".jpg" : ".png",
             InitialDirectory = folder,
             AddExtension = true
         };
@@ -3098,7 +3145,15 @@ public partial class EditorView : UserControl
             return false;
         }
 
-        _settings.LastSaveFolder = System.IO.Path.GetDirectoryName(dialog.FileName);
+        if (_sourcePath != null)
+        {
+            _sourcePath = dialog.FileName;
+        }
+        else
+        {
+            _settings.LastSaveFolder = System.IO.Path.GetDirectoryName(dialog.FileName);
+        }
+
         return true;
     }
 
@@ -3160,7 +3215,7 @@ public partial class EditorView : UserControl
         }
 
         bool copy = CopiesOnSave;
-        string ellipsis = string.IsNullOrEmpty(_settings.SnipSaveFolder) ? "..." : string.Empty;
+        string ellipsis = SourceTarget == null && string.IsNullOrEmpty(_settings.SnipSaveFolder) ? "..." : string.Empty;
         var menu = new ContextMenu { PlacementTarget = SaveButton, Placement = PlacementMode.Bottom };
         menu.Items.Add(copy
             ? MenuItem(Strings.Common_Save + ellipsis, "\uE74E", "", () => Save(false))
@@ -3272,14 +3327,14 @@ public partial class EditorView : UserControl
 
     private void PasteImage()
     {
-        BitmapSource? image = ClipboardImageReader.TryRead(includeFiles: true);
+        BitmapSource? image = ClipboardImageReader.TryRead(includeFiles: true, out string? sourcePath);
         if (image == null)
         {
             ShowTemporaryHint(Strings.Editor_NoClipboardImage);
             return;
         }
 
-        OpenInNewTab(image);
+        OpenInNewTab(image, sourcePath);
     }
 
     private void View_PreviewDragOver(object sender, DragEventArgs e)
@@ -3301,7 +3356,7 @@ public partial class EditorView : UserControl
         }
 
         e.Handled = true;
-        BitmapSource? image = ClipboardImageReader.FromDrop(e.Data);
+        BitmapSource? image = ClipboardImageReader.FromDrop(e.Data, out string? sourcePath);
         if (image == null)
         {
             ShowTemporaryHint(Strings.Editor_DropFailed);
@@ -3309,7 +3364,7 @@ public partial class EditorView : UserControl
         }
 
         // Pas na het slepen openen: een dialoog tijdens Drop blokkeert Verkenner.
-        Dispatcher.BeginInvoke(() => OpenInNewTab(image));
+        Dispatcher.BeginInvoke(() => OpenInNewTab(image, sourcePath));
     }
 
     private void OpenImageFile()
@@ -3332,15 +3387,15 @@ public partial class EditorView : UserControl
             return;
         }
 
-        OpenInNewTab(image);
+        OpenInNewTab(image, System.IO.Path.GetFullPath(path));
     }
 
     /// <summary>Afbeelding in een eigen tabblad openen; dit knipsel blijft ernaast staan.</summary>
-    private void OpenInNewTab(BitmapSource image)
+    private void OpenInNewTab(BitmapSource image, string? sourcePath = null)
     {
         CommitTextEdit();
         CancelDrag();
-        App.Instance.OpenEditor(image);
+        App.Instance.OpenEditor(image, sourcePath: sourcePath);
     }
 
     private bool ConfirmDiscard(string question)

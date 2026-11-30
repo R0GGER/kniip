@@ -56,6 +56,16 @@ public abstract class Annotation
 
     protected static Point Mirror(Point p, bool horizontal) => horizontal ? new Point(-p.X, p.Y) : new Point(p.X, -p.Y);
 
+    /// <summary>Grenzen voor <see cref="StyleSet.Size"/> bij schalen met de grepen; hele pixels, zodat de keuzelijst het getal kan tonen.</summary>
+    protected static double ClampSize(double size) => Math.Round(Math.Clamp(size, 8, 2000));
+
+    /// <summary>Hoekgrepen van het (eventueel gedraaide) kader: linksboven, rechtsboven, rechtsonder, linksonder.</summary>
+    protected IReadOnlyList<Point> CornerHandles(Rect frame)
+    {
+        Matrix m = RotationMatrix;
+        return new[] { m.Transform(frame.TopLeft), m.Transform(frame.TopRight), m.Transform(frame.BottomRight), m.Transform(frame.BottomLeft) };
+    }
+
     /// <summary>Te draaien met de draaigreep boven het object.</summary>
     public virtual bool CanRotate => false;
 

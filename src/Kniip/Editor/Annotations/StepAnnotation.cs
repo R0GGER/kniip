@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using System.Windows;
 using System.Windows.Media;
@@ -42,6 +43,12 @@ public sealed class StepAnnotation : Annotation
         (point - Center).Length <= Style.Size / 2 + tolerance;
 
     public override void Move(Vector delta) => Center += delta;
+
+    public override IReadOnlyList<Point> GetHandles() => CornerHandles(Bounds);
+
+    /// <summary>Vergroten en verkleinen vanuit het midden.</summary>
+    public override void MoveHandle(int index, Point point, bool constrain) =>
+        Style.Size = ClampSize(2 * Math.Max(Math.Abs(point.X - Center.X), Math.Abs(point.Y - Center.Y)));
 
     public static string FormatLabel(int ordinal, StepNumbering numbering) => numbering switch
     {

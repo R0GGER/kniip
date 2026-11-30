@@ -121,10 +121,10 @@ public sealed class AppSettings
     public string WindowHotkey { get; set; } = "Alt+PrintScreen";
 
     /// <summary>Sneltoets voor een screencast die als MP4 wordt aangeboden.</summary>
-    public string RecordHotkey { get; set; } = "Ctrl+Shift+R";
+    public string RecordHotkey { get; set; } = "Alt+Shift+R";
 
     /// <summary>Sneltoets voor een screencast die als GIF wordt aangeboden.</summary>
-    public string GifHotkey { get; set; } = "Ctrl+Shift+G";
+    public string GifHotkey { get; set; } = "Alt+Shift+G";
 
     /// <summary>Sneltoets om de afbeelding op het klembord in de editor te openen; standaard geen.</summary>
     public string ClipboardHotkey { get; set; } = "";

@@ -243,8 +243,9 @@ public partial class App : Application
 
     /// <param name="window">Programmanaam en titel van het geknipte venster, voor %pn en %t in het naamsjabloon.</param>
     /// <param name="windowCornerRadius">Alleen bij een vensterknipsel: straal van de vensterhoeken, voor de vensterschaduw.</param>
-    public void OpenEditor(BitmapSource image, WindowInfo? window = null, int? windowCornerRadius = null) =>
-        AddEditorTab(new EditorView(image, Settings, window: window, windowCornerRadius: windowCornerRadius));
+    /// <param name="sourcePath">Het afbeeldingsbestand dat bewerkt wordt; Opslaan schrijft daar dan naartoe.</param>
+    public void OpenEditor(BitmapSource image, WindowInfo? window = null, int? windowCornerRadius = null, string? sourcePath = null) =>
+        AddEditorTab(new EditorView(image, Settings, window: window, windowCornerRadius: windowCornerRadius, sourcePath: sourcePath));
 
     private void AddEditorTab(EditorView view)
     {
@@ -724,16 +725,17 @@ public partial class App : Application
 
     public void OpenFromClipboard()
     {
+        string? sourcePath = null;
         BitmapSource? image = _ignoredClipboardSequence == NativeMethods.GetClipboardSequenceNumber()
             ? null
-            : ClipboardImageReader.TryRead(includeFiles: true);
+            : ClipboardImageReader.TryRead(includeFiles: true, out sourcePath);
         if (image == null)
         {
             OpenBlankEditor();
             return;
         }
 
-        OpenEditor(image);
+        OpenEditor(image, sourcePath: sourcePath);
     }
 
     /// <summary>Tabblad met een leeg, transparant canvas, voor als er (nog) geen knipsel is.</summary>
@@ -751,7 +753,7 @@ public partial class App : Application
     {
         try
         {
-            OpenEditor(PixelUtil.LoadFile(path));
+            OpenEditor(PixelUtil.LoadFile(path), sourcePath: Path.GetFullPath(path));
         }
         catch (Exception ex)
         {

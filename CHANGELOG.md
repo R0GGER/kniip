@@ -2,6 +2,19 @@
 
 All notable changes to kniip are listed in this file. The newest version is at the top.
 
+## 2.5.8 - 2026-11-30
+
+### Changed
+
+- **Save writes back to the image you opened.**\
+  When you open an image file in the editor, via **Open**, **Open with**, **Send to**, dragging a file onto kniip or pasting a file copied in Explorer, **Save** now saves your changes to that same file instead of making a new snip file. A PNG or JPEG is overwritten in its own format; another format, such as BMP or GIF, is saved as a PNG with the same name next to it. If the folder no longer exists, **Save** works as before.
+  - **Save as...** starts in the folder of the image, with its name and format already filled in. After **Save as...**, **Save** writes to the new file.
+- **New default shortcuts for screencasts.**\
+  The default shortcut for **Screencast (MP4)** is now **Alt+Shift+R** and for **Screencast (GIF)** **Alt+Shift+G**, instead of Ctrl+Shift+R and Ctrl+Shift+G, which many programs already use, such as reloading a page in the browser. Shortcuts you already set keep working; the new ones apply to new installations and after **Defaults**.
+- **Resize mouse pointers, steps and emoji freely, and they stay sharp.**\
+  A selected mouse pointer, step or emoji now has corner handles: drag one to make it any size. Steps and emoji grow from their center; a mouse pointer keeps the opposite corner in place. The size list goes further too, up to 256 for pointers and steps and 512 for emoji, and shows the exact size after dragging.
+  - Emoji on the snip are now drawn as vector graphics instead of a 64-pixel image, so they stay crisp at every size, in the editor and in the saved image.
+
 ## 2.5.7 - 2026-11-18
 
 ### Fixed

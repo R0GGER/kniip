@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Media;
 using Kniip.Editor.Emoji;
@@ -43,7 +44,7 @@ public sealed class EmojiAnnotation : Annotation
 
     public override void Render(DrawingContext dc, EditorDocument document)
     {
-        ImageSource image = EmojiCatalog.Get(Style.Emoji, Style.SkinTone);
+        ImageSource image = EmojiCatalog.GetScalable(Style.Emoji, Style.SkinTone);
         Rect bounds = Frame;
         bool flipped = FlipX || FlipY;
         double sx = FlipX ? -1 : 1, sy = FlipY ? -1 : 1;
@@ -112,4 +113,13 @@ public sealed class EmojiAnnotation : Annotation
     }
 
     public override void Move(Vector delta) => Center += delta;
+
+    public override IReadOnlyList<Point> GetHandles() => CornerHandles(Frame);
+
+    /// <summary>Vergroten en verkleinen vanuit het midden, zodat het object op zijn plek blijft.</summary>
+    public override void MoveHandle(int index, Point point, bool constrain)
+    {
+        Point local = ToLocal(point);
+        Style.Size = ClampSize(2 * Math.Max(Math.Abs(local.X - Center.X), Math.Abs(local.Y - Center.Y)));
+    }
 }

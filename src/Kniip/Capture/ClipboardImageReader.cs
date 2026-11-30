@@ -31,8 +31,12 @@ internal static class ClipboardImageReader
 
     /// <param name="includeFiles">Ook een in Verkenner gekopieerd afbeeldingsbestand openen
     /// (niet voor de klembordbewaking, anders opent elk gekopieerd bestand de editor).</param>
-    public static BitmapSource? TryRead(bool includeFiles = false)
+    public static BitmapSource? TryRead(bool includeFiles = false) => TryRead(includeFiles, out _);
+
+    /// <param name="sourcePath">Het afbeeldingsbestand waar de afbeelding uit komt; null bij losse afbeeldingsdata.</param>
+    public static BitmapSource? TryRead(bool includeFiles, out string? sourcePath)
     {
+        sourcePath = null;
         try
         {
             IDataObject? data = Clipboard.GetDataObject();
@@ -41,7 +45,7 @@ internal static class ClipboardImageReader
                 return null;
             }
 
-            if (ReadData(data, includeFiles) is { } image)
+            if (ReadData(data, includeFiles, out sourcePath) is { } image)
             {
                 return image;
             }
@@ -74,11 +78,12 @@ internal static class ClipboardImageReader
     }
 
     /// <summary>Afbeelding uit iets dat in kniip is neergezet: een afbeeldingsbestand of afbeeldingsdata.</summary>
-    public static BitmapSource? FromDrop(IDataObject data)
+    public static BitmapSource? FromDrop(IDataObject data, out string? sourcePath)
     {
+        sourcePath = null;
         try
         {
-            if (ReadData(data, includeFiles: true) is { } image)
+            if (ReadData(data, includeFiles: true, out sourcePath) is { } image)
             {
                 return image;
             }
@@ -91,9 +96,10 @@ internal static class ClipboardImageReader
         }
     }
 
-    private static BitmapSource? ReadData(IDataObject data, bool includeFiles)
+    private static BitmapSource? ReadData(IDataObject data, bool includeFiles, out string? sourcePath)
     {
-        if (includeFiles && TryReadFile(data) is { } fromFile)
+        sourcePath = null;
+        if (includeFiles && TryReadFile(data, out sourcePath) is { } fromFile)
         {
             return fromFile;
         }
@@ -117,8 +123,9 @@ internal static class ClipboardImageReader
     private static bool IsImageFile(string file) =>
         Array.IndexOf(ImageExtensions, Path.GetExtension(file).ToLowerInvariant()) >= 0;
 
-    private static BitmapSource? TryReadFile(IDataObject data)
+    private static BitmapSource? TryReadFile(IDataObject data, out string? path)
     {
+        path = null;
         if (!data.GetDataPresent(DataFormats.FileDrop) || data.GetData(DataFormats.FileDrop) is not string[] files)
         {
             return null;
@@ -133,7 +140,9 @@ internal static class ClipboardImageReader
 
             try
             {
-                return PixelUtil.LoadFile(file);
+                BitmapSource image = PixelUtil.LoadFile(file);
+                path = Path.GetFullPath(file);
+                return image;
             }
             catch (Exception)
             {

@@ -33,6 +33,7 @@ public sealed class EmojiInfo
 /// <summary>
 /// De Twemoji-set uit emoji-datasource (zie tools/fetch-emoji.ps1): één spritesheet met cellen van 64 px
 /// plus 1 px rand, en een compacte catalogus met Nederlandse en Engelse trefwoorden.
+/// Op het knipsel komen de SVG's uit twemoji-svg.zip (tools/fetch-emoji-svg.ps1), zodat vergroten scherp blijft.
 /// </summary>
 public static class EmojiCatalog
 {
@@ -56,6 +57,7 @@ public static class EmojiCatalog
     private static readonly Lazy<BitmapSource> SheetLoader = new(LoadSheet);
     private static readonly Lazy<Data> DataLoader = new(LoadData);
     private static readonly ConcurrentDictionary<(int, int), ImageSource> Cells = new();
+    private static readonly ConcurrentDictionary<string, ImageSource?> Vectors = new(StringComparer.OrdinalIgnoreCase);
 
     private sealed record Data(IReadOnlyList<EmojiInfo> All, IReadOnlyDictionary<string, EmojiInfo> ByUnified);
 
@@ -92,14 +94,26 @@ public static class EmojiCatalog
         });
     }
 
-    /// <summary>Het emojiteken zelf (met huidskleur), bijvoorbeeld voor de tooltip.</summary>
-    public static string ToText(EmojiInfo info, SkinTone tone)
+    /// <summary>De emoji als vectortekening, op elke grootte scherp; zonder SVG het plaatje uit het spritesheet.</summary>
+    public static ImageSource GetScalable(string unified, SkinTone tone)
     {
-        string unified = tone != SkinTone.Default && info.Skins != null && info.Skins.TryGetValue(tone, out var skin)
+        EmojiInfo? info = Find(unified) ?? Find("1f44d");
+        if (info == null)
+        {
+            return Placeholder;
+        }
+
+        return Vectors.GetOrAdd(UnifiedFor(info, tone), SvgEmoji.Load) ?? Get(info, tone);
+    }
+
+    /// <summary>Het emojiteken zelf (met huidskleur), bijvoorbeeld voor de tooltip.</summary>
+    public static string ToText(EmojiInfo info, SkinTone tone) =>
+        string.Concat(UnifiedFor(info, tone).Split('-').Select(cp => char.ConvertFromUtf32(Convert.ToInt32(cp, 16))));
+
+    private static string UnifiedFor(EmojiInfo info, SkinTone tone) =>
+        tone != SkinTone.Default && info.Skins != null && info.Skins.TryGetValue(tone, out var skin)
             ? skin.Unified
             : info.Unified;
-        return string.Concat(unified.Split('-').Select(cp => char.ConvertFromUtf32(Convert.ToInt32(cp, 16))));
-    }
 
     /// <summary>
     /// Alle woorden uit de zoekterm moeten voorkomen; emoji waarvan de naam of shortcode met de term begint, komen eerst.
