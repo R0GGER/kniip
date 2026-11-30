@@ -2,6 +2,13 @@
 
 All notable changes to kniip are listed in this file. The newest version is at the top.
 
+## 2.5.9 - 2026-12-01
+
+### Fixed
+
+- **Size label no longer jumps while dragging.**\
+  The width × height label above the area you drag, for a snip and for a screencast, jumped back and forth between above the area and inside it with every mouse movement. It now stays neatly above the area and moves along smoothly. Near the top of the screen it stays against the top edge, and near the right edge it stays on screen. All digits are now the same width, so the label no longer grows and shrinks with every number.
+
 ## 2.5.8 - 2026-11-30
 
 ### Changed

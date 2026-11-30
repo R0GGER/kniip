@@ -255,8 +255,11 @@ public partial class RegionCaptureWindow : Window
 
         SizeText.Text = $"{area.Width} × {area.Height}";
         SizeBadge.Visibility = Visibility.Visible;
+        SizeBadge.Margin = default;
         SizeBadge.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        double badgeTop = rect.Y - SizeBadge.DesiredSize.Height - 4;
-        SizeBadge.Margin = new Thickness(rect.X, badgeTop < 0 ? rect.Y + 4 : badgeTop, 0, 0);
+        Size badge = SizeBadge.DesiredSize;
+        double badgeLeft = Math.Max(0, Math.Min(rect.X, ActualWidth - badge.Width));
+        double badgeTop = Math.Max(0, rect.Y - badge.Height - 4);
+        SizeBadge.Margin = new Thickness(Math.Round(badgeLeft), Math.Round(badgeTop), 0, 0);
     }
 }
