@@ -40,7 +40,7 @@ kniip is een annotatie-editor die naast het Windows Knipprogramma werkt. Maak ee
 
 | Versie | Installer |
 | ------ | --------- |
-| 2.5.9 | [Kniip-Setup-2.5.9.exe](https://github.com/R0GGER/kniip/releases/download/2.5.9/Kniip-Setup-2.5.9.exe) |
+| 2.6.0 | [Kniip-Setup-2.6.0.exe](https://github.com/R0GGER/kniip/releases/download/2.6.0/Kniip-Setup-2.6.0.exe) |
 
 Oudere versies vind je bij [alle releases](https://github.com/R0GGER/kniip/releases).
 

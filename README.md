@@ -39,7 +39,7 @@
 
 | Version | Installer |
 | ------- | --------- |
-| 2.5.9 | [Kniip-Setup-2.5.9.exe](https://github.com/R0GGER/kniip/releases/download/2.5.9/Kniip-Setup-2.5.9.exe) |
+| 2.6.0 | [Kniip-Setup-2.6.0.exe](https://github.com/R0GGER/kniip/releases/download/2.6.0/Kniip-Setup-2.6.0.exe) |
 
 Older versions are available under [all releases](https://github.com/R0GGER/kniip/releases).
 
