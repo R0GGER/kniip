@@ -26,6 +26,8 @@
     <NeutralLanguage>en</NeutralLanguage>
     <!-- WPF regelt DPI via app.manifest; de WinForms-analyzer is hier niet van toepassing. -->
     <NoWarn>$(NoWarn);WFAC010</NoWarn>
+    <!-- IncludeAllContentForSelfExtract (build.ps1) is nodig: ScreenRecorderLib is C++/CLI en laadt niet uit de bundel in het geheugen. -->
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);NETSDK1244</MSBuildWarningsAsMessages>
     <!-- Geen .pdb/.xml van ScreenRecorderLib (15 MB) naast de exe. -->
     <AllowedReferenceRelatedFileExtensions>.none</AllowedReferenceRelatedFileExtensions>
   </PropertyGroup>
