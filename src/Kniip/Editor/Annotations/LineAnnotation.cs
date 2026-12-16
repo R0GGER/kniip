@@ -12,6 +12,9 @@ public sealed class LineAnnotation : Annotation
 {
     private const int SamplesPerSegment = 16;
 
+    /// <summary>Hoe ver de inkeping aan de achterkant van een punt naar de tip toe ligt, als deel van de puntlengte.</summary>
+    private const double NotchDepth = 0.7;
+
     private int _dragBend = -1;
     private int _pendingGhost = -1;
 
@@ -42,7 +45,7 @@ public sealed class LineAnnotation : Annotation
                 r.Union(p);
             }
 
-            double pad = Style.Thickness / 2 + (IsArrow ? HeadLength / 2 : 0);
+            double pad = Style.Thickness / 2 + (IsArrow ? HeadLength * 0.65 : 0);
             r.Inflate(pad, pad);
             return r;
         }
@@ -88,15 +91,17 @@ public sealed class LineAnnotation : Annotation
         return segments;
     }
 
-    private List<Point> Flatten()
+    private List<Point> Flatten() => Flatten(Segments());
+
+    private List<Point> Flatten(List<Segment> segments)
     {
         if (Bends.Count == 0)
         {
-            return new List<Point> { Start, End };
+            return new List<Point> { segments[0].A, segments[^1].B };
         }
 
-        var points = new List<Point> { Start };
-        foreach (Segment s in Segments())
+        var points = new List<Point> { segments[0].A };
+        foreach (Segment s in segments)
         {
             for (int k = 1; k <= SamplesPerSegment; k++)
             {
@@ -141,6 +146,145 @@ public sealed class LineAnnotation : Annotation
         return geometry;
     }
 
+    /// <summary>Eenheidsvector van <paramref name="from"/> naar de punt <paramref name="tip"/>; valt een controlepunt samen met de punt, dan vanaf <paramref name="fallback"/>.</summary>
+    private static Vector Direction(Point from, Point tip, Point fallback)
+    {
+        Vector v = tip - from;
+        if (v.Length < 1e-6)
+        {
+            v = tip - fallback;
+        }
+
+        v.Normalize();
+        return v;
+    }
+
+    /// <summary>Punt met de tip op <paramref name="tip"/>; bij <see cref="ArrowStyle.Line"/> een open figuur die met een pen getekend moet worden.</summary>
+    private static Geometry BuildHead(ArrowStyle style, Point tip, Vector direction, double headLength)
+    {
+        Point basePoint = tip - direction * headLength;
+        Vector side = new Vector(-direction.Y, direction.X) * (headLength * (style == ArrowStyle.Modern ? 0.5 : 0.45));
+
+        var head = new StreamGeometry();
+        using (StreamGeometryContext ctx = head.Open())
+        {
+            switch (style)
+            {
+                case ArrowStyle.Line:
+                    ctx.BeginFigure(basePoint + side, false, false);
+                    ctx.LineTo(tip, true, true);
+                    ctx.LineTo(basePoint - side, true, true);
+                    break;
+                case ArrowStyle.Basic:
+                    ctx.BeginFigure(tip, true, true);
+                    ctx.LineTo(basePoint + side, true, true);
+                    ctx.LineTo(basePoint - side, true, true);
+                    break;
+                default:
+                    ctx.BeginFigure(tip, true, true);
+                    ctx.LineTo(basePoint + side, true, true);
+                    ctx.LineTo(tip - direction * (headLength * NotchDepth), true, true);
+                    ctx.LineTo(basePoint - side, true, true);
+                    break;
+            }
+        }
+
+        head.Freeze();
+        return head;
+    }
+
+    /// <summary>Gevulde steel die van <paramref name="startHalf"/> naar <paramref name="endHalf"/> breder wordt.</summary>
+    private static Geometry BuildTaper(List<Point> points, double startHalf, double endHalf)
+    {
+        double total = PathLength(points);
+        int n = points.Count;
+        var left = new List<Point>(n);
+        var right = new List<Point>(n);
+        double walked = 0;
+        for (int i = 0; i < n; i++)
+        {
+            if (i > 0)
+            {
+                walked += (points[i] - points[i - 1]).Length;
+            }
+
+            Vector d = points[Math.Min(i + 1, n - 1)] - points[Math.Max(i - 1, 0)];
+            if (d.Length < 1e-6)
+            {
+                d = new Vector(1, 0);
+            }
+
+            d.Normalize();
+            var normal = new Vector(-d.Y, d.X);
+            double half = startHalf + (endHalf - startHalf) * (total > 0 ? walked / total : 1);
+            left.Add(points[i] + normal * half);
+            right.Add(points[i] - normal * half);
+        }
+
+        right.Reverse();
+        var geometry = new StreamGeometry();
+        using (StreamGeometryContext ctx = geometry.Open())
+        {
+            ctx.BeginFigure(left[0], true, true);
+            ctx.PolyLineTo(left.GetRange(1, n - 1), true, true);
+            ctx.PolyLineTo(right, true, true);
+        }
+
+        geometry.Freeze();
+        return geometry;
+    }
+
+    private void RenderArrow(DrawingContext dc, List<Segment> segments, double length, Pen pen)
+    {
+        ArrowStyle style = Style.ArrowStyle;
+        bool both = style == ArrowStyle.Double;
+        double headLength = Math.Min(style == ArrowStyle.Modern ? HeadLength * 1.25 : HeadLength, both ? length / 2 : length);
+        double overlap = Math.Min(2, headLength / 4);
+        double inset = style switch
+        {
+            ArrowStyle.Line => Style.Thickness / 2,
+            ArrowStyle.Basic => headLength - overlap,
+            _ => headLength * NotchDepth - overlap
+        };
+
+        var heads = new List<Geometry>(2);
+        Segment last = segments[^1];
+        Vector endDir = Direction(last.C2, last.B, last.A);
+        Vector endShift = -endDir * inset;
+        segments[^1] = last with { C2 = last.C2 + endShift, B = last.B + endShift };
+        heads.Add(BuildHead(style, End, endDir, headLength));
+
+        if (both)
+        {
+            Segment first = segments[0];
+            Vector startDir = Direction(first.C1, first.A, first.B);
+            Vector startShift = -startDir * inset;
+            segments[0] = first with { A = first.A + startShift, C1 = first.C1 + startShift };
+            heads.Add(BuildHead(style, Start, startDir, headLength));
+        }
+
+        Brush? fill = RenderHelpers.BrushOrNull(Style.Stroke);
+        Pen? headPen = style == ArrowStyle.Line
+            ? RenderHelpers.CreatePen(Style.Stroke, Style.Thickness, LineDash.Solid)
+            : RenderHelpers.CreatePen(Style.Stroke, Math.Max(1, Style.Thickness / 3), LineDash.Solid);
+
+        // Steel en punten apart tekenen zodat de punten gevuld en niet gestippeld worden.
+        if (style == ArrowStyle.Modern)
+        {
+            Geometry taper = BuildTaper(Flatten(segments), Math.Max(0.5, Style.Thickness * 0.2), Style.Thickness * 0.75);
+            RenderHelpers.DrawWithShadow(dc, taper, fill, headPen, Style.Shadow);
+        }
+        else
+        {
+            RenderHelpers.DrawWithShadow(dc, BuildGeometry(segments), null, pen, Style.Shadow);
+        }
+
+        foreach (Geometry head in heads)
+        {
+            RenderHelpers.DrawWithShadow(dc, head, style == ArrowStyle.Line ? null : fill, headPen, Style.Shadow);
+        }
+    }
+
     public override void Render(DrawingContext dc, EditorDocument document)
     {
         double length = PathLength(Flatten());
@@ -159,38 +303,7 @@ public sealed class LineAnnotation : Annotation
 
         if (IsArrow)
         {
-            Segment lastSegment = segments[^1];
-            Vector v = lastSegment.B - lastSegment.C2;
-            if (v.Length < 1e-6)
-            {
-                v = lastSegment.B - lastSegment.A;
-            }
-
-            v.Normalize();
-            double headLength = Math.Min(HeadLength, length);
-            double halfWidth = headLength * 0.45;
-            Point basePoint = End - v * headLength;
-            var normal = new Vector(-v.Y, v.X);
-
-            Point lineEnd = basePoint + v * Math.Min(2, headLength / 4);
-            Vector shift = lineEnd - End;
-            segments[^1] = lastSegment with { C2 = lastSegment.C2 + shift, B = lineEnd };
-
-            var head = new StreamGeometry();
-            using (StreamGeometryContext ctx = head.Open())
-            {
-                ctx.BeginFigure(End, true, true);
-                ctx.LineTo(basePoint + normal * halfWidth, true, true);
-                ctx.LineTo(basePoint - normal * halfWidth, true, true);
-            }
-
-            head.Freeze();
-            Brush? headFill = RenderHelpers.BrushOrNull(Style.Stroke);
-
-            // Lijn en punt apart tekenen zodat de punt gevuld en niet gestippeld wordt.
-            RenderHelpers.DrawWithShadow(dc, BuildGeometry(segments), null, pen, Style.Shadow);
-            var headPen = RenderHelpers.CreatePen(Style.Stroke, Math.Max(1, Style.Thickness / 3), LineDash.Solid);
-            RenderHelpers.DrawWithShadow(dc, head, headFill, headPen, Style.Shadow);
+            RenderArrow(dc, segments, length, pen);
             return;
         }
 

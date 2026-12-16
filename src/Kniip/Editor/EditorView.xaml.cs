@@ -38,6 +38,8 @@ public partial class EditorView : UserControl
     private static readonly double[] EmojiSizeValues = { 24, 32, 48, 64, 96, 128, 160, 200, 256, 320, 400, 512 };
     private static readonly double[] CornerValues = { 0, 4, 10, 20 };
     private static readonly LineDash[] DashValues = { LineDash.Solid, LineDash.Dash, LineDash.Dot };
+    private static readonly ArrowStyle[] ArrowStyleValues =
+        { ArrowStyle.Classic, ArrowStyle.Double, ArrowStyle.Modern, ArrowStyle.Basic, ArrowStyle.Line };
     private static readonly StepNumbering[] NumberingValues =
         { StepNumbering.Numbers, StepNumbering.LowerAlpha, StepNumbering.UpperAlpha, StepNumbering.Roman };
     private static readonly CursorKind[] CursorKindValues = { CursorKind.Arrow, CursorKind.Click, CursorKind.Hand };
@@ -55,7 +57,7 @@ public partial class EditorView : UserControl
     private static readonly string[] DefaultSplitOrder =
     {
         "SplitSpacer1", "Select", "Sep1", "Rectangle", "Ellipse", "Shape", "Line", "Arrow", "Text", "Step", "Cursor", "Emoji", "Highlight", "Blur",
-        "Eraser", "Watermark", "Sep2", "Crop", "Sep3", "Undo", "Redo", "Delete", "Sep4", "Clear", "SplitSpacer2", "Folders", "Print", "Settings",
+        "Eraser", "Watermark", "InsertImage", "Sep2", "Crop", "Sep3", "Undo", "Redo", "Delete", "Sep4", "Clear", "SplitSpacer2", "Folders", "Print", "Settings",
         "New", "Screencast", "OcrSnip", "Spacer", "Save", "Upload", "Copy", "Sep5", "Spacer2", "Rulers", "ZoomOut", "Zoom", "ZoomIn"
     };
 
@@ -152,6 +154,7 @@ public partial class EditorView : UserControl
         SizeCombo.ItemsSource = SizeValues;
         CornerCombo.ItemsSource = CornerValues;
         DashCombo.ItemsSource = DashValues;
+        ArrowStyleCombo.ItemsSource = ArrowStyleValues;
         NumberingCombo.ItemsSource = NumberingValues;
         CursorKindCombo.ItemsSource = CursorKindValues;
         BlurModeCombo.ItemsSource = BlurModeValues;
@@ -1320,6 +1323,8 @@ public partial class EditorView : UserControl
         menu.Items.Add(MenuItem(Strings.Menu_Cut, "\uE8C6", "Ctrl+X", () => CutAnnotation(hit!), has));
         menu.Items.Add(MenuItem(Strings.Menu_Copy, "\uE8C8", "Ctrl+Shift+C", () => CopyAnnotation(hit!), has));
         menu.Items.Add(MenuItem(Strings.Menu_Paste, "\uE77F", "Ctrl+V", () => Paste(point), CanPaste()));
+        menu.Items.Add(MenuItem(Strings.Menu_PasteImageIntoSnip, "", "Ctrl+Shift+V", () => InsertImageFromClipboard(point), CanPasteImage()));
+        menu.Items.Add(MenuItem(Strings.Menu_InsertImage, "\uEB9F", "Ctrl+I", InsertImageFromFile, true));
         menu.Items.Add(MenuItem(Strings.Menu_Duplicate, "\uE710", "Ctrl+D", () => Duplicate(hit!), has));
         menu.Items.Add(new Separator());
         menu.Items.Add(MenuItem(Strings.Menu_BringToFront, "\uE898", "Home", () => Reorder(hit!, ZOrder.Front), has && index < last));
@@ -1850,13 +1855,10 @@ public partial class EditorView : UserControl
         SetSelected(copy);
     }
 
-    private static bool CanPaste()
-    {
-        if (AnnotationClipboard.Get() != null)
-        {
-            return true;
-        }
+    private static bool CanPaste() => AnnotationClipboard.Get() != null || CanPasteImage();
 
+    private static bool CanPasteImage()
+    {
         try
         {
             return Clipboard.ContainsImage() || Clipboard.ContainsData("PNG") || Clipboard.ContainsFileDropList();
@@ -2198,6 +2200,75 @@ public partial class EditorView : UserControl
         SetSelected(watermark);
     }
 
+    // ---------------------------------------------------------------- Afbeelding invoegen
+
+    private void InsertImage_Click(object sender, RoutedEventArgs e) => InsertImageFromFile();
+
+    private void InsertImageFromFile()
+    {
+        CommitTextEdit();
+        CancelDrag();
+        if (App.Instance.PickImageFile(Window.GetWindow(this), Strings.Editor_InsertImageTitle) is not { } path)
+        {
+            return;
+        }
+
+        BitmapSource image;
+        try
+        {
+            image = PixelUtil.LoadFile(path);
+        }
+        catch (Exception ex)
+        {
+            ShowMessage(string.Format(Strings.Common_CannotOpenFile, System.IO.Path.GetFileName(path), ex.Message), MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        InsertImage(image);
+    }
+
+    /// <param name="at">Middelpunt voor de afbeelding; zonder punt het midden van het knipsel.</param>
+    private void InsertImageFromClipboard(Point? at = null)
+    {
+        CommitTextEdit();
+        CancelDrag();
+        BitmapSource? image = ClipboardImageReader.TryRead(includeFiles: true, out _);
+        if (image == null)
+        {
+            ShowTemporaryHint(Strings.Editor_NoClipboardImage);
+            return;
+        }
+
+        InsertImage(image, at);
+    }
+
+    /// <summary>Voegt de afbeelding als object toe; past hij niet, dan wordt hij verkleind tot hij binnen het knipsel past.</summary>
+    private void InsertImage(BitmapSource image, Point? at = null)
+    {
+        if (!image.IsFrozen)
+        {
+            image.Freeze();
+        }
+
+        double width = Math.Max(1, image.PixelWidth);
+        double height = Math.Max(1, image.PixelHeight);
+        double scale = Math.Min(1, Math.Min(_doc.Width * 0.8 / width, _doc.Height * 0.8 / height));
+        width *= scale;
+        height *= scale;
+        Point center = at ?? new Point(_doc.Width / 2, _doc.Height / 2);
+
+        var item = new ImageAnnotation(image)
+        {
+            Rect = new Rect(center.X - width / 2, center.Y - height / 2, width, height),
+            Style = StyleFor(ToolKind.Image).Clone()
+        };
+
+        Commit(_doc.CaptureState());
+        _doc.Items.Add(item);
+        SelectTool(ToolKind.Select);
+        SetSelected(item);
+    }
+
     private void UpdateWatermarkGroup(WatermarkSettings? watermark)
     {
         SetVisible(WatermarkGroup, watermark != null);
@@ -2326,7 +2397,9 @@ public partial class EditorView : UserControl
         SetVisible(FillGroup, props.HasFlag(StyleProps.Fill) && !frameless && !(kind == ToolKind.Shape && ShapeGeometries.IsOpen(style.ShapeKind)));
         SetVisible(ForegroundGroup, props.HasFlag(StyleProps.Foreground));
         SetVisible(ThicknessGroup, props.HasFlag(StyleProps.Thickness) && !frameless);
-        SetVisible(DashGroup, props.HasFlag(StyleProps.Dash) && !frameless);
+        bool modernArrow = kind == ToolKind.Arrow && style.ArrowStyle == ArrowStyle.Modern;
+        SetVisible(DashGroup, props.HasFlag(StyleProps.Dash) && !frameless && !modernArrow);
+        SetVisible(ArrowStyleGroup, props.HasFlag(StyleProps.ArrowStyle));
         SetVisible(CornerGroup, props.HasFlag(StyleProps.Corner) && !frameless);
         SetVisible(FontGroup, props.HasFlag(StyleProps.Font));
         SetVisible(TextOutlineGroup, props.HasFlag(StyleProps.TextOutline));
@@ -2407,6 +2480,7 @@ public partial class EditorView : UserControl
             EmojiPicker.Emoji = style.Emoji;
             EmojiPicker.SkinTone = style.SkinTone;
             DashCombo.SelectedItem = style.Dash;
+            ArrowStyleCombo.SelectedItem = style.ArrowStyle;
             CornerCombo.SelectedItem = Nearest(CornerValues, style.CornerRadius);
             NumberingCombo.SelectedItem = style.StepNumbering;
             CursorKindCombo.SelectedItem = style.CursorKind;
@@ -2665,6 +2739,15 @@ public partial class EditorView : UserControl
         if (DashCombo.SelectedItem is LineDash dash)
         {
             ChangeStyle("dash", s => s.Dash = dash);
+        }
+    }
+
+    private void ArrowStyle_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (ArrowStyleCombo.SelectedItem is ArrowStyle arrowStyle && !_suppressStyleEvents)
+        {
+            ChangeStyle("arrowstyle", s => s.ArrowStyle = arrowStyle);
+            UpdatePropsPanel();
         }
     }
 
@@ -3363,6 +3446,21 @@ public partial class EditorView : UserControl
             return;
         }
 
+        // Op het knipsel losgelaten: invoegen waar je loslaat. Op de tabbladen of werkbalken: openen in een nieuw tabblad.
+        Point overScroller = e.GetPosition(Scroller);
+        if (new Rect(Scroller.RenderSize).Contains(overScroller))
+        {
+            Point p = e.GetPosition(Surface);
+            var at = new Point(Math.Clamp(p.X, 0, _doc.Width), Math.Clamp(p.Y, 0, _doc.Height));
+            Dispatcher.BeginInvoke(() =>
+            {
+                CommitTextEdit();
+                CancelDrag();
+                InsertImage(image, at);
+            });
+            return;
+        }
+
         // Pas na het slepen openen: een dialoog tijdens Drop blokkeert Verkenner.
         Dispatcher.BeginInvoke(() => OpenInNewTab(image, sourcePath));
     }
@@ -3563,8 +3661,14 @@ public partial class EditorView : UserControl
                 case Key.Delete:
                     DiscardAndStartBlank();
                     break;
+                case Key.V when shift:
+                    InsertImageFromClipboard();
+                    break;
                 case Key.V:
                     Paste();
+                    break;
+                case Key.I:
+                    InsertImageFromFile();
                     break;
                 case Key.O:
                     OpenImageFile();

@@ -779,11 +779,11 @@ public partial class App : Application
         }
     }
 
-    public string? PickImageFile(Window? owner)
+    public string? PickImageFile(Window? owner, string? title = null)
     {
         var dialog = new OpenFileDialog
         {
-            Title = Strings.App_OpenImageTitle,
+            Title = title ?? Strings.App_OpenImageTitle,
             Filter = Strings.App_OpenImageFilter,
             InitialDirectory = CaptureCoordinator.ScreenshotsFolder ?? Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)
         };

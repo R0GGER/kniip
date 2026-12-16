@@ -22,13 +22,22 @@ public enum ToolKind
     Eraser,
 
     /// <summary>Geen gereedschap om mee te tekenen: de knop Watermerk voegt het ingestelde watermerk direct toe.</summary>
-    Watermark
+    Watermark,
+
+    /// <summary>Geen gereedschap om mee te tekenen: een ingevoegde afbeelding uit een bestand of van het klembord.</summary>
+    Image
 }
 
 /// <summary>Smart: klik haalt aaneengesloten dezelfde kleur weg. Brush: sleep om uit de vrije hand weg te poetsen.</summary>
 public enum EraserMode { Smart, Brush }
 
 public enum LineDash { Solid, Dash, Dot }
+
+/// <summary>
+/// Classic: punt met ingesneden achterkant. Double: zo'n punt aan beide kanten. Modern: steel die naar de punt toe breder wordt.
+/// Basic: driehoekige punt. Line: open punt van twee streepjes.
+/// </summary>
+public enum ArrowStyle { Classic, Double, Modern, Basic, Line }
 
 public enum StepNumbering { Numbers, LowerAlpha, UpperAlpha, Roman }
 
@@ -67,7 +76,8 @@ public enum StyleProps
     TextOutline = 262144,
 
     /// <summary>Tekst, kleur, grootte, dekking en patroon van een watermerk; die staan in het watermerk zelf, niet in de stijl.</summary>
-    Watermark = 524288
+    Watermark = 524288,
+    ArrowStyle = 1048576
 }
 
 public sealed class StyleSet
@@ -77,6 +87,7 @@ public sealed class StyleSet
     public Color Foreground { get; set; } = Colors.White;
     public double Thickness { get; set; } = 3;
     public LineDash Dash { get; set; } = LineDash.Solid;
+    public ArrowStyle ArrowStyle { get; set; } = ArrowStyle.Basic;
     public double CornerRadius { get; set; }
     public bool Shadow { get; set; }
     public double FontSize { get; set; } = 20;
@@ -137,7 +148,8 @@ public sealed class StyleSet
         ToolKind.Rectangle => StyleProps.Stroke | StyleProps.Fill | StyleProps.Thickness | StyleProps.Dash | StyleProps.Corner | StyleProps.Shadow,
         ToolKind.Ellipse => StyleProps.Stroke | StyleProps.Fill | StyleProps.Thickness | StyleProps.Dash | StyleProps.Shadow,
         ToolKind.Shape => StyleProps.Stroke | StyleProps.Fill | StyleProps.Thickness | StyleProps.Dash | StyleProps.Shadow | StyleProps.ShapeKind,
-        ToolKind.Line or ToolKind.Arrow => StyleProps.Stroke | StyleProps.Thickness | StyleProps.Dash | StyleProps.Shadow,
+        ToolKind.Line => StyleProps.Stroke | StyleProps.Thickness | StyleProps.Dash | StyleProps.Shadow,
+        ToolKind.Arrow => StyleProps.Stroke | StyleProps.Thickness | StyleProps.Dash | StyleProps.ArrowStyle | StyleProps.Shadow,
         ToolKind.Text => StyleProps.Stroke | StyleProps.Fill | StyleProps.Foreground | StyleProps.Thickness | StyleProps.Dash
                          | StyleProps.Corner | StyleProps.Shadow | StyleProps.Font | StyleProps.TextShape | StyleProps.TextOutline,
         ToolKind.Step => StyleProps.Fill | StyleProps.Foreground | StyleProps.Numbering | StyleProps.Size | StyleProps.Shadow,
@@ -147,6 +159,7 @@ public sealed class StyleSet
         ToolKind.Blur => StyleProps.Blur,
         ToolKind.Eraser => StyleProps.EraserMode | StyleProps.Thickness | StyleProps.Tolerance,
         ToolKind.Watermark => StyleProps.Watermark,
+        ToolKind.Image => StyleProps.Shadow,
         _ => StyleProps.None
     };
 }

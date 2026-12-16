@@ -13,7 +13,7 @@
 #   .\build.ps1 -SkipTest       -> zonder testexe
 
 param(
-    [string]$Version = "2.5.9",
+    [string]$Version = "2.6.0",
     [string]$Runtime = "win-x64",
     [switch]$SkipTest
 )

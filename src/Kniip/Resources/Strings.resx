@@ -29,6 +29,11 @@
   <data name="Arrange_RotateRight" xml:space="preserve"><value>Rotate 90° right (drag the round handle above the object to rotate freely)</value></data>
   <data name="Arrange_Tip" xml:space="preserve"><value>Align, flip and order</value></data>
   <data name="Arrange_Top" xml:space="preserve"><value>Align top to the image</value></data>
+  <data name="ArrowStyle_Basic" xml:space="preserve"><value>Basic</value></data>
+  <data name="ArrowStyle_Classic" xml:space="preserve"><value>Classic</value></data>
+  <data name="ArrowStyle_Double" xml:space="preserve"><value>Double</value></data>
+  <data name="ArrowStyle_Line" xml:space="preserve"><value>Line</value></data>
+  <data name="ArrowStyle_Modern" xml:space="preserve"><value>Modern</value></data>
   <data name="Audio_And" xml:space="preserve"><value> and </value></data>
   <data name="Audio_Microphone" xml:space="preserve"><value>microphone</value></data>
   <data name="Audio_System" xml:space="preserve"><value>system audio</value></data>
@@ -110,6 +115,7 @@
   <data name="Editor_Flattened" xml:space="preserve"><value>Annotations merged with the image.</value></data>
   <data name="Editor_FlattenedForEraser" xml:space="preserve"><value>Annotations merged with the image so they can be erased.</value></data>
   <data name="Editor_GuideHint" xml:space="preserve"><value>Guide at {0} = {1} px. Release outside the image or on the ruler to remove it.</value></data>
+  <data name="Editor_InsertImageTitle" xml:space="preserve"><value>Insert image into the snip</value></data>
   <data name="Editor_NoClipboardImage" xml:space="preserve"><value>There is no image on the clipboard.</value></data>
   <data name="Editor_Printed" xml:space="preserve"><value>Sent to the printer.</value></data>
   <data name="Editor_PrintFailed" xml:space="preserve"><value>Printing failed:&#xA;&#xA;{0}</value></data>
@@ -200,9 +206,11 @@
   <data name="Menu_Flatten" xml:space="preserve"><value>Merge with image</value></data>
   <data name="Menu_HideRulers" xml:space="preserve"><value>Hide rulers</value></data>
   <data name="Menu_HideToolbars" xml:space="preserve"><value>Hide toolbars</value></data>
+  <data name="Menu_InsertImage" xml:space="preserve"><value>Insert image...</value></data>
   <data name="Menu_OpenScreencastFolder" xml:space="preserve"><value>Open screencast folder</value></data>
   <data name="Menu_OpenScreenshotFolder" xml:space="preserve"><value>Open screenshot folder</value></data>
   <data name="Menu_Paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="Menu_PasteImageIntoSnip" xml:space="preserve"><value>Paste image into this snip</value></data>
   <data name="Menu_ResetRotation" xml:space="preserve"><value>Reset rotation</value></data>
   <data name="Menu_RotateRight" xml:space="preserve"><value>Rotate 90° right</value></data>
   <data name="Menu_SendBackward" xml:space="preserve"><value>Send backward</value></data>
@@ -220,6 +228,7 @@
   <data name="Prop_AlignCenter" xml:space="preserve"><value>Center text</value></data>
   <data name="Prop_AlignLeft" xml:space="preserve"><value>Align text left</value></data>
   <data name="Prop_AlignRight" xml:space="preserve"><value>Align text right</value></data>
+  <data name="Prop_ArrowStyle" xml:space="preserve"><value>Arrow style</value></data>
   <data name="Prop_BackgroundColor" xml:space="preserve"><value>Background color</value></data>
   <data name="Prop_Bold" xml:space="preserve"><value>Bold</value></data>
   <data name="Prop_BorderThickness" xml:space="preserve"><value>Border thickness</value></data>
@@ -544,6 +553,8 @@
   <data name="Tool_FoldersTip" xml:space="preserve"><value>Open the screenshot or screencast folder</value></data>
   <data name="Tool_Highlighter" xml:space="preserve"><value>Highlighter</value></data>
   <data name="Tool_HighlighterTip" xml:space="preserve"><value>Highlighter (H) - straight horizontal stroke, Shift toggles</value></data>
+  <data name="Tool_InsertImage" xml:space="preserve"><value>Insert image</value></data>
+  <data name="Tool_InsertImageTip" xml:space="preserve"><value>Insert an image (Ctrl+I); then move, resize or rotate it. Ctrl+Shift+V pastes an image from the clipboard into this snip; you can also drag an image file onto the snip.</value></data>
   <data name="Tool_Line" xml:space="preserve"><value>Line</value></data>
   <data name="Tool_LineTip" xml:space="preserve"><value>Line (L) - Shift for 45° angles</value></data>
   <data name="Tool_New" xml:space="preserve"><value>New</value></data>

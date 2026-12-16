@@ -2,6 +2,27 @@
 
 All notable changes to kniip are listed in this file. The newest version is at the top.
 
+## 2.6.0 - 2026-12-16
+
+### Added
+
+- **Insert images into a snip.**\
+  Place an image on the snip you are editing, for example a logo or a second screenshot:
+  - **Insert image** in the toolbar or the right-click menu (Ctrl+I) picks an image file.
+  - **Paste image into this snip** in the right-click menu (Ctrl+Shift+V) uses the image on the clipboard.
+  - Drag an image file from Explorer onto the snip: it lands where you let go.
+
+  The image becomes an object you can move, resize, rotate, flip and give a shadow. The corner handles keep its proportions; hold Shift to stretch it freely. An image larger than the snip is scaled down to fit. Ctrl+V, and dropping an image on the tabs or toolbar, still open it in a new tab.
+- **Arrow styles, including a double arrow.**\
+  The arrow tool has a new **Arrow style** list in the properties bar:
+  - **Classic**: a head with a notched back.
+  - **Double**: a classic head on both ends.
+  - **Modern**: a shaft that widens toward a larger head.
+  - **Basic**: the plain triangular head kniip had before. This stays the default.
+  - **Line**: an open head of two strokes.
+
+  Your choice is remembered, and you can also change it for an arrow you already drew by selecting it. On a curved arrow the heads follow the curve. A **Modern** arrow is always solid, so the line style list is hidden for it.
+
 ## 2.5.9 - 2026-12-01
 
 ### Fixed

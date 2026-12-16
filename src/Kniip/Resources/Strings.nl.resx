@@ -29,6 +29,11 @@
   <data name="Arrange_RotateRight" xml:space="preserve"><value>90° rechtsom draaien (sleep de ronde greep boven het object om vrij te draaien)</value></data>
   <data name="Arrange_Tip" xml:space="preserve"><value>Uitlijnen, spiegelen en volgorde</value></data>
   <data name="Arrange_Top" xml:space="preserve"><value>Boven uitlijnen op de afbeelding</value></data>
+  <data name="ArrowStyle_Basic" xml:space="preserve"><value>Basis</value></data>
+  <data name="ArrowStyle_Classic" xml:space="preserve"><value>Klassiek</value></data>
+  <data name="ArrowStyle_Double" xml:space="preserve"><value>Dubbel</value></data>
+  <data name="ArrowStyle_Line" xml:space="preserve"><value>Lijn</value></data>
+  <data name="ArrowStyle_Modern" xml:space="preserve"><value>Modern</value></data>
   <data name="Audio_And" xml:space="preserve"><value> en </value></data>
   <data name="Audio_Microphone" xml:space="preserve"><value>microfoon</value></data>
   <data name="Audio_System" xml:space="preserve"><value>systeemgeluid</value></data>
@@ -110,6 +115,7 @@
   <data name="Editor_Flattened" xml:space="preserve"><value>Annotaties samengevoegd met de afbeelding.</value></data>
   <data name="Editor_FlattenedForEraser" xml:space="preserve"><value>Annotaties samengevoegd met de afbeelding om te kunnen gummen.</value></data>
   <data name="Editor_GuideHint" xml:space="preserve"><value>Hulplijn op {0} = {1} px. Laat los buiten de afbeelding of op de liniaal om hem te verwijderen.</value></data>
+  <data name="Editor_InsertImageTitle" xml:space="preserve"><value>Afbeelding invoegen in het knipsel</value></data>
   <data name="Editor_NoClipboardImage" xml:space="preserve"><value>Er staat geen afbeelding op het klembord.</value></data>
   <data name="Editor_Printed" xml:space="preserve"><value>Naar de printer gestuurd.</value></data>
   <data name="Editor_PrintFailed" xml:space="preserve"><value>Printen is mislukt:&#xA;&#xA;{0}</value></data>
@@ -200,9 +206,11 @@
   <data name="Menu_Flatten" xml:space="preserve"><value>Samenvoegen</value></data>
   <data name="Menu_HideRulers" xml:space="preserve"><value>Linialen verbergen</value></data>
   <data name="Menu_HideToolbars" xml:space="preserve"><value>Werkbalken verbergen</value></data>
+  <data name="Menu_InsertImage" xml:space="preserve"><value>Afbeelding invoegen...</value></data>
   <data name="Menu_OpenScreencastFolder" xml:space="preserve"><value>Screencastmap openen</value></data>
   <data name="Menu_OpenScreenshotFolder" xml:space="preserve"><value>Screenshotmap openen</value></data>
   <data name="Menu_Paste" xml:space="preserve"><value>Plak</value></data>
+  <data name="Menu_PasteImageIntoSnip" xml:space="preserve"><value>Plak afbeelding in dit knipsel</value></data>
   <data name="Menu_ResetRotation" xml:space="preserve"><value>Draaiing herstellen</value></data>
   <data name="Menu_RotateRight" xml:space="preserve"><value>90° rechtsom draaien</value></data>
   <data name="Menu_SendBackward" xml:space="preserve"><value>Naar achteren</value></data>
@@ -220,6 +228,7 @@
   <data name="Prop_AlignCenter" xml:space="preserve"><value>Tekst centreren</value></data>
   <data name="Prop_AlignLeft" xml:space="preserve"><value>Tekst links uitlijnen</value></data>
   <data name="Prop_AlignRight" xml:space="preserve"><value>Tekst rechts uitlijnen</value></data>
+  <data name="Prop_ArrowStyle" xml:space="preserve"><value>Soort pijl</value></data>
   <data name="Prop_BackgroundColor" xml:space="preserve"><value>Achtergrondkleur</value></data>
   <data name="Prop_Bold" xml:space="preserve"><value>Vet</value></data>
   <data name="Prop_BorderThickness" xml:space="preserve"><value>Randdikte</value></data>
@@ -544,6 +553,8 @@
   <data name="Tool_FoldersTip" xml:space="preserve"><value>Screenshot- of screencastmap openen</value></data>
   <data name="Tool_Highlighter" xml:space="preserve"><value>Markeerstift</value></data>
   <data name="Tool_HighlighterTip" xml:space="preserve"><value>Markeerstift (H) - rechte horizontale streep, Shift wisselt</value></data>
+  <data name="Tool_InsertImage" xml:space="preserve"><value>Afbeelding invoegen</value></data>
+  <data name="Tool_InsertImageTip" xml:space="preserve"><value>Afbeelding invoegen (Ctrl+I); daarna verplaatsen, vergroten of draaien. Ctrl+Shift+V plakt een afbeelding van het klembord in dit knipsel; je kunt ook een afbeeldingsbestand op het knipsel slepen.</value></data>
   <data name="Tool_Line" xml:space="preserve"><value>Lijn</value></data>
   <data name="Tool_LineTip" xml:space="preserve"><value>Lijn (L) - Shift voor hoeken van 45°</value></data>
   <data name="Tool_New" xml:space="preserve"><value>Nieuw</value></data>

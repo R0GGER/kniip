@@ -78,6 +78,48 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
+        <!-- Pijlsoort: voorbeeldpijl in die soort -->
+        <DataTemplate x:Key="ArrowStyleTemplate">
+            <StackPanel Orientation="Horizontal">
+                <Viewbox x:Name="Sample" Width="36" Height="16" VerticalAlignment="Center">
+                    <Grid Width="36" Height="16">
+                        <Path x:Name="Shaft" Data="M2,8 H28" Stroke="{DynamicResource InkBrush}" StrokeThickness="2" StrokeStartLineCap="Round" />
+                        <Path x:Name="Head" Data="M34,8 L26,3.5 L28.5,8 L26,12.5 Z" Fill="{DynamicResource InkBrush}" Stroke="{DynamicResource InkBrush}"
+                              StrokeThickness="1" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                    </Grid>
+                </Viewbox>
+                <TextBlock x:Name="Label" Text="{x:Static res:Strings.ArrowStyle_Classic}" Margin="8,0,0,0" VerticalAlignment="Center" FontSize="12" />
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding}" Value="{x:Static local:ArrowStyle.Double}">
+                    <Setter TargetName="Shaft" Property="Data" Value="M8,8 H28" />
+                    <Setter TargetName="Head" Property="Data" Value="M34,8 L26,3.5 L28.5,8 L26,12.5 Z M2,8 L10,3.5 L7.5,8 L10,12.5 Z" />
+                    <Setter TargetName="Label" Property="Text" Value="{x:Static res:Strings.ArrowStyle_Double}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding}" Value="{x:Static local:ArrowStyle.Modern}">
+                    <Setter TargetName="Shaft" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Head" Property="Data" Value="M2,7.6 L25,6.3 L23.5,2.5 L34,8 L23.5,13.5 L25,9.7 L2,8.4 Z" />
+                    <Setter TargetName="Label" Property="Text" Value="{x:Static res:Strings.ArrowStyle_Modern}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding}" Value="{x:Static local:ArrowStyle.Basic}">
+                    <Setter TargetName="Shaft" Property="Data" Value="M2,8 H27" />
+                    <Setter TargetName="Head" Property="Data" Value="M34,8 L26,4 L26,12 Z" />
+                    <Setter TargetName="Label" Property="Text" Value="{x:Static res:Strings.ArrowStyle_Basic}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding}" Value="{x:Static local:ArrowStyle.Line}">
+                    <Setter TargetName="Shaft" Property="Data" Value="M2,8 H33" />
+                    <Setter TargetName="Head" Property="Data" Value="M28,3.5 L34,8 L28,12.5" />
+                    <Setter TargetName="Head" Property="Fill" Value="{x:Null}" />
+                    <Setter TargetName="Head" Property="StrokeThickness" Value="2" />
+                    <Setter TargetName="Label" Property="Text" Value="{x:Static res:Strings.ArrowStyle_Line}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ComboBoxItem}}" Value="{x:Null}">
+                    <Setter TargetName="Label" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Sample" Property="Width" Value="28" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
         <!-- Hoeken: hoekje met de gekozen afronding -->
         <DataTemplate x:Key="CornerTemplate">
             <StackPanel Orientation="Horizontal">
@@ -463,6 +505,10 @@
                               Data="M10,6 C10,6 6.8,9.6 6.8,11.8 A3.2,3.2 0 0 0 13.2,11.8 C13.2,9.6 10,6 10,6 Z" />
                     </Grid>
                 </Button>
+                <Button local:ToolbarPanel.ItemId="InsertImage" local:ToolbarPanel.Title="{x:Static res:Strings.Tool_InsertImage}"
+                        Style="{StaticResource FlatButton}" ToolTip="{x:Static res:Strings.Tool_InsertImageTip}" Click="InsertImage_Click">
+                    <TextBlock Text="&#xEB9F;" Style="{StaticResource IconText}" />
+                </Button>
                 <local:ToolbarSeparator local:ToolbarPanel.ItemId="Sep2" />
                 <RadioButton GroupName="Tools" Tag="Crop" local:ToolbarPanel.ItemId="Crop" local:ToolbarPanel.Title="{x:Static res:Strings.Tool_Crop}"
                              Style="{StaticResource ToolToggle}" ToolTip="{x:Static res:Strings.Tool_CropTip}" Checked="Tool_Checked">
@@ -619,6 +665,10 @@
                 <StackPanel x:Name="DashGroup" Style="{StaticResource PropGroup}">
                     <ComboBox x:Name="DashCombo" Style="{StaticResource MiniCombo}" ItemTemplate="{StaticResource DashTemplate}"
                               ToolTip="{x:Static res:Strings.Prop_Dash}" SelectionChanged="Dash_Changed" />
+                </StackPanel>
+                <StackPanel x:Name="ArrowStyleGroup" Style="{StaticResource PropGroup}">
+                    <ComboBox x:Name="ArrowStyleCombo" Style="{StaticResource MiniCombo}" ItemTemplate="{StaticResource ArrowStyleTemplate}"
+                              ToolTip="{x:Static res:Strings.Prop_ArrowStyle}" SelectionChanged="ArrowStyle_Changed" />
                 </StackPanel>
                 <StackPanel x:Name="CornerGroup" Style="{StaticResource PropGroup}">
                     <ComboBox x:Name="CornerCombo" Style="{StaticResource MiniCombo}" ItemTemplate="{StaticResource CornerTemplate}"

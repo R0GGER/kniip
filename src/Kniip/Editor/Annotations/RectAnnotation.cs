@@ -55,13 +55,13 @@ public abstract class RectAnnotation : Annotation
 
         Rect r = index switch
         {
-            0 => FromAnchor(o.BottomRight, p, constrain),
+            0 => CornerRect(o.BottomRight, p, constrain),
             1 => new Rect(new Point(o.Left, p.Y), o.BottomRight),
-            2 => FromAnchor(o.BottomLeft, p, constrain),
+            2 => CornerRect(o.BottomLeft, p, constrain),
             3 => new Rect(o.TopLeft, new Point(p.X, o.Bottom)),
-            4 => FromAnchor(o.TopLeft, p, constrain),
+            4 => CornerRect(o.TopLeft, p, constrain),
             5 => new Rect(o.TopLeft, new Point(o.Right, p.Y)),
-            6 => FromAnchor(o.TopRight, p, constrain),
+            6 => CornerRect(o.TopRight, p, constrain),
             7 => new Rect(new Point(p.X, o.Top), o.BottomRight),
             _ => Rect
         };
@@ -71,6 +71,9 @@ public abstract class RectAnnotation : Annotation
         toWorld.RotateAt(Angle, c.X, c.Y);
         Rect = Rect.Offset(r, toWorld.Transform(rc) - rc);
     }
+
+    /// <summary>Kader bij het slepen van een hoekgreep, met <paramref name="anchor"/> als vaste tegenoverliggende hoek.</summary>
+    protected virtual Rect CornerRect(Point anchor, Point p, bool constrain) => FromAnchor(anchor, p, constrain);
 
     /// <summary>Rechthoek tussen een vast ankerpunt en de muis; met Shift een vierkant.</summary>
     public static Rect FromAnchor(Point anchor, Point p, bool square)
